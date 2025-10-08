@@ -111,18 +111,28 @@ export default function CustomerDetailPage({ params }) {
                 </div>
                 
                 <div>
-                  <label className="block text-sm font-medium text-gray-500">Identity No</label>
-                  <p className="mt-1 text-sm text-gray-900">{customer.identityNo || 'N/A'}</p>
-                </div>
-                
-                <div>
-                  <label className="block text-sm font-medium text-gray-500">NPWP</label>
-                  <p className="mt-1 text-sm text-gray-900">{customer.npwp || 'N/A'}</p>
+                  <label className="block text-sm font-medium text-gray-500">Type</label>
+                  <p className="mt-1 text-sm text-gray-900">{customer.type || 'N/A'}</p>
                 </div>
                 
                 <div>
                   <label className="block text-sm font-medium text-gray-500">Company Type</label>
                   <p className="mt-1 text-sm text-gray-900">{customer.companyType || 'N/A'}</p>
+                </div>
+                
+                <div>
+                  <label className="block text-sm font-medium text-gray-500">Area</label>
+                  <p className="mt-1 text-sm text-gray-900">{customer.area || 'N/A'}</p>
+                </div>
+                
+                <div>
+                  <label className="block text-sm font-medium text-gray-500">Province</label>
+                  <p className="mt-1 text-sm text-gray-900">{customer.province || 'N/A'}</p>
+                </div>
+                
+                <div>
+                  <label className="block text-sm font-medium text-gray-500">City</label>
+                  <p className="mt-1 text-sm text-gray-900">{customer.city || 'N/A'}</p>
                 </div>
               </div>
             </div>
@@ -132,33 +142,40 @@ export default function CustomerDetailPage({ params }) {
               
               <div className="space-y-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-500">Email</label>
-                  <p className="mt-1 text-sm text-gray-900">{customer.email || 'N/A'}</p>
-                </div>
-                
-                <div>
-                  <label className="block text-sm font-medium text-gray-500">Phone</label>
-                  <p className="mt-1 text-sm text-gray-900">{customer.phone || 'N/A'}</p>
-                </div>
-                
-                <div>
-                  <label className="block text-sm font-medium text-gray-500">Mobile Phone</label>
-                  <p className="mt-1 text-sm text-gray-900">{customer.mobile_phone || 'N/A'}</p>
-                </div>
-                
-                <div>
                   <label className="block text-sm font-medium text-gray-500">Address</label>
                   <p className="mt-1 text-sm text-gray-900">{customer.address || 'N/A'}</p>
                 </div>
                 
                 <div>
-                  <label className="block text-sm font-medium text-gray-500">Province Code</label>
-                  <p className="mt-1 text-sm text-gray-900">{customer.provinceCode || 'N/A'}</p>
+                  <label className="block text-sm font-medium text-gray-500">Group</label>
+                  <p className="mt-1 text-sm text-gray-900">
+                    {customer.group?.name ? `${customer.group.name} (${customer.group.code})` : 'N/A'}
+                  </p>
                 </div>
                 
                 <div>
-                  <label className="block text-sm font-medium text-gray-500">City Code</label>
-                  <p className="mt-1 text-sm text-gray-900">{customer.cityCode || 'N/A'}</p>
+                  <label className="block text-sm font-medium text-gray-500">Status</label>
+                  <p className="mt-1 text-sm text-gray-900">{customer.status || 'N/A'}</p>
+                </div>
+                
+                <div>
+                  <label className="block text-sm font-medium text-gray-500">Target</label>
+                  <p className="mt-1 text-sm text-gray-900">{customer.target || '0'}</p>
+                </div>
+                
+                <div>
+                  <label className="block text-sm font-medium text-gray-500">Achievement</label>
+                  <p className="mt-1 text-sm text-gray-900">{customer.achievement || '0'}</p>
+                </div>
+                
+                <div>
+                  <label className="block text-sm font-medium text-gray-500">Percentage</label>
+                  <p className="mt-1 text-sm text-gray-900">{customer.percentage || '0'}%</p>
+                </div>
+                
+                <div>
+                  <label className="block text-sm font-medium text-gray-500">Created At</label>
+                  <p className="mt-1 text-sm text-gray-900">{customer.createdAt || 'N/A'}</p>
                 </div>
               </div>
             </div>

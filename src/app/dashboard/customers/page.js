@@ -5,10 +5,13 @@ import { useState, useEffect } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useRouter } from 'next/navigation';
 import { customerService } from '@/services/customerService';
+import { provinceService } from '@/services/provinceService';
+import { cityService } from '@/services/cityService';
 import Card from '@/components/Card';
 import Button from '@/components/Button';
 import Table from '@/components/Table';
 import Pagination from '@/components/Pagination';
+import { format } from 'date-fns';
 
 export default function CustomersPage() {
   const { accessToken } = useAuth();
@@ -25,12 +28,43 @@ export default function CustomersPage() {
   const [filters, setFilters] = useState({
     search: '',
     provinceCode: '',
-    cityCode: ''
+    cityCode: '',
+    startDate: format(new Date(), 'yyyy-MM-dd'),
+    endDate: format(new Date(), 'yyyy-MM-dd')
   });
+  const [provinces, setProvinces] = useState([]);
+  const [cities, setCities] = useState([]);
+
+  useEffect(() => {
+    fetchProvinces();
+    fetchCities();
+  }, [accessToken]);
 
   useEffect(() => {
     fetchCustomers();
   }, [accessToken, pagination.page]);
+
+  const fetchProvinces = async () => {
+    if (!accessToken) return;
+    
+    try {
+      const response = await provinceService.getAllProvinces(accessToken);
+      setProvinces(response.items || []);
+    } catch (err) {
+      console.error('Error fetching provinces:', err);
+    }
+  };
+
+  const fetchCities = async () => {
+    if (!accessToken) return;
+    
+    try {
+      const response = await cityService.getAllCities(accessToken);
+      setCities(response.items || []);
+    } catch (err) {
+      console.error('Error fetching cities:', err);
+    }
+  };
 
   const fetchCustomers = async () => {
     if (!accessToken) return;
@@ -138,7 +172,8 @@ export default function CustomersPage() {
         </div>
         
         <Card className="mb-6">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
+          <div className="">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Search</label>
               <input
@@ -151,31 +186,65 @@ export default function CustomersPage() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Province Code</label>
-              <input
-                type="text"
+              <label className="block text-sm font-medium text-gray-700 mb-1">Province</label>
+              <select
                 name="provinceCode"
                 value={filters.provinceCode}
                 onChange={handleFilterChange}
-                placeholder="Province code"
                 className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
-              />
+              >
+                <option value="">All Provinces</option>
+                {provinces.map((province) => (
+                  <option key={province.code} value={province.code}>
+                    {province.name}
+                  </option>
+                ))}
+              </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">City Code</label>
-              <input
-                type="text"
+              <label className="block text-sm font-medium text-gray-700 mb-1">City</label>
+              <select
                 name="cityCode"
                 value={filters.cityCode}
                 onChange={handleFilterChange}
-                placeholder="City code"
                 className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
-              />
+              >
+                <option value="">All Cities</option>
+                {cities.map((city) => (
+                  <option key={city.code} value={city.code}>
+                    {city.name}
+                  </option>
+                ))}
+              </select>
             </div>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Start Date</label>
+                    <input
+                        type="date"
+                        name="startDate"
+                        value={filters.startDate}
+                        onChange={handleFilterChange}
+                        className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                    />
+                    </div>
+                    <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">End Date</label>
+                    <input
+                        type="date"
+                        name="endDate"
+                        value={filters.endDate}
+                        onChange={handleFilterChange}
+                        className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                    />
+                    </div>
             <div className="flex items-end">
+                
               <Button onClick={handleFilter} variant="primary" className="w-full">
                 Filter
               </Button>
+            </div>
             </div>
           </div>
         </Card>

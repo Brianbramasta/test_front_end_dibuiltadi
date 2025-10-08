@@ -28,6 +28,7 @@ export const customerService = {
   async createCustomer(accessToken, customerData) {
     return apiClient.post('/api/v1/customers', customerData, {
       'Authorization': `Bearer ${accessToken}`,
+      "Content-Type": "application/json",
     });
   },
 

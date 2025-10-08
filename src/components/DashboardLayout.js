@@ -9,7 +9,6 @@ import { usePathname } from 'next/navigation';
 import LogoutButton from '@/components/LogoutButton';
 
 const navigation = [
-  { name: 'Dashboard', href: '/dashboard' },
   { 
     name: 'Summary', 
     href: '#',

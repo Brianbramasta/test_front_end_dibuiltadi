@@ -1,10 +1,12 @@
 // src/app/dashboard/customers/add/page.js
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useRouter } from 'next/navigation';
 import { customerService } from '@/services/customerService';
+import { provinceService } from '@/services/provinceService';
+import { cityService } from '@/services/cityService';
 import Card from '@/components/Card';
 import Form from '@/components/Form';
 import Input from '@/components/Input';
@@ -27,13 +29,51 @@ export default function AddCustomerPage() {
   });
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [provinces, setProvinces] = useState([]);
+  const [cities, setCities] = useState([]);
+
+  useEffect(() => {
+    fetchProvinces();
+    fetchCities();
+  }, [accessToken]);
+
+  const fetchProvinces = async () => {
+    if (!accessToken) return;
+    
+    try {
+      const response = await provinceService.getAllProvinces(accessToken);
+      setProvinces(response.items || []);
+    } catch (err) {
+      console.error('Error fetching provinces:', err);
+    }
+  };
+
+  const fetchCities = async () => {
+    if (!accessToken) return;
+    
+    try {
+      const response = await cityService.getAllCities(accessToken);
+      setCities(response.items || []);
+    } catch (err) {
+      console.error('Error fetching cities:', err);
+    }
+  };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData(prev => ({
+    console.log('name',name)
+    if(name=='name'){
+        setFormData(prev => ({
+        ...prev,
+        [name]: value.toUpperCase()
+        }));
+    }else{
+        setFormData(prev => ({
       ...prev,
       [name]: value
     }));
+    }
+  
     
     // Clear error when user starts typing
     if (errors[name]) {
@@ -103,7 +143,7 @@ export default function AddCustomerPage() {
                   name="name"
                   type="text"
                   placeholder="Enter customer name"
-                  value={formData.name}
+                  value={formData.name.toUpperCase()}
                   onChange={handleChange}
                   error={errors.name}
                   required
@@ -166,27 +206,51 @@ export default function AddCustomerPage() {
                   error={errors.mobile_phone}
                 />
                 
-                <Input
-                  label="Province Code"
-                  id="provinceCode"
-                  name="provinceCode"
-                  type="text"
-                  placeholder="Enter province code"
-                  value={formData.provinceCode}
-                  onChange={handleChange}
-                  error={errors.provinceCode}
-                />
+                <div className="mb-4">
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Province
+                  </label>
+                  <select
+                    id="provinceCode"
+                    name="provinceCode"
+                    value={formData.provinceCode}
+                    onChange={handleChange}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                  >
+                    <option value="">Select Province</option>
+                    {provinces.map((province) => (
+                      <option key={province.code} value={province.code}>
+                        {province.name}
+                      </option>
+                    ))}
+                  </select>
+                  {errors.provinceCode && (
+                    <p className="mt-1 text-sm text-red-600">{errors.provinceCode}</p>
+                  )}
+                </div>
                 
-                <Input
-                  label="City Code"
-                  id="cityCode"
-                  name="cityCode"
-                  type="text"
-                  placeholder="Enter city code"
-                  value={formData.cityCode}
-                  onChange={handleChange}
-                  error={errors.cityCode}
-                />
+                <div className="mb-4">
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    City
+                  </label>
+                  <select
+                    id="cityCode"
+                    name="cityCode"
+                    value={formData.cityCode}
+                    onChange={handleChange}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                  >
+                    <option value="">Select City</option>
+                    {cities.map((city) => (
+                      <option key={city.code} value={city.code}>
+                        {city.name}
+                      </option>
+                    ))}
+                  </select>
+                  {errors.cityCode && (
+                    <p className="mt-1 text-sm text-red-600">{errors.cityCode}</p>
+                  )}
+                </div>
                 
                 <Input
                   label="Address"

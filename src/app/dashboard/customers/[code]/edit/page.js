@@ -5,6 +5,8 @@ import { useState, useEffect } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useRouter } from 'next/navigation';
 import { customerService } from '@/services/customerService';
+import { provinceService } from '@/services/provinceService';
+import { cityService } from '@/services/cityService';
 import Card from '@/components/Card';
 import Form from '@/components/Form';
 import Input from '@/components/Input';
@@ -22,16 +24,45 @@ export default function EditCustomerPage({ params }) {
     email: '',
     phone: '',
     mobile_phone: '',
-    address: ''
+    provinceCode: '',
+    cityCode: '',
+    address: '',
+    companyType: 'person'
   });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [formErrors, setFormErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [provinces, setProvinces] = useState([]);
+  const [cities, setCities] = useState([]);
 
   useEffect(() => {
+    fetchProvinces();
+    fetchCities();
     fetchCustomer();
   }, [accessToken, code]);
+
+  const fetchProvinces = async () => {
+    if (!accessToken) return;
+    
+    try {
+      const response = await provinceService.getAllProvinces(accessToken);
+      setProvinces(response.data || []);
+    } catch (err) {
+      console.error('Error fetching provinces:', err);
+    }
+  };
+
+  const fetchCities = async () => {
+    if (!accessToken) return;
+    
+    try {
+      const response = await cityService.getAllCities(accessToken);
+      setCities(response.data || []);
+    } catch (err) {
+      console.error('Error fetching cities:', err);
+    }
+  };
 
   const fetchCustomer = async () => {
     if (!accessToken || !code) return;
@@ -49,7 +80,10 @@ export default function EditCustomerPage({ params }) {
         email: customerData.email || '',
         phone: customerData.phone || '',
         mobile_phone: customerData.mobile_phone || '',
-        address: customerData.address || ''
+        provinceCode: customerData.provinceCode || '',
+        cityCode: customerData.cityCode || '',
+        address: customerData.address || '',
+        companyType: customerData.companyType || 'person'
       });
     } catch (err) {
       setError(err.message || 'Failed to fetch customer');
@@ -195,9 +229,7 @@ export default function EditCustomerPage({ params }) {
                   onChange={handleChange}
                   error={formErrors.email}
                 />
-              </div>
-              
-              <div>
+                
                 <Input
                   label="Phone"
                   id="phone"
@@ -208,7 +240,9 @@ export default function EditCustomerPage({ params }) {
                   onChange={handleChange}
                   error={formErrors.phone}
                 />
-                
+              </div>
+              
+              <div>
                 <Input
                   label="Mobile Phone"
                   id="mobile_phone"
@@ -219,6 +253,52 @@ export default function EditCustomerPage({ params }) {
                   onChange={handleChange}
                   error={formErrors.mobile_phone}
                 />
+                
+                <div className="mb-4">
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Province
+                  </label>
+                  <select
+                    id="provinceCode"
+                    name="provinceCode"
+                    value={formData.provinceCode}
+                    onChange={handleChange}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                  >
+                    <option value="">Select Province</option>
+                    {provinces.map((province) => (
+                      <option key={province.code} value={province.code}>
+                        {province.name}
+                      </option>
+                    ))}
+                  </select>
+                  {formErrors.provinceCode && (
+                    <p className="mt-1 text-sm text-red-600">{formErrors.provinceCode}</p>
+                  )}
+                </div>
+                
+                <div className="mb-4">
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    City
+                  </label>
+                  <select
+                    id="cityCode"
+                    name="cityCode"
+                    value={formData.cityCode}
+                    onChange={handleChange}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                  >
+                    <option value="">Select City</option>
+                    {cities.map((city) => (
+                      <option key={city.code} value={city.code}>
+                        {city.name}
+                      </option>
+                    ))}
+                  </select>
+                  {formErrors.cityCode && (
+                    <p className="mt-1 text-sm text-red-600">{formErrors.cityCode}</p>
+                  )}
+                </div>
                 
                 <Input
                   label="Address"
@@ -231,6 +311,22 @@ export default function EditCustomerPage({ params }) {
                   error={formErrors.address}
                   required
                 />
+                
+                <div className="mb-4">
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Company Type
+                  </label>
+                  <select
+                    id="companyType"
+                    name="companyType"
+                    value={formData.companyType}
+                    onChange={handleChange}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                  >
+                    <option value="person">Person</option>
+                    <option value="company">Company</option>
+                  </select>
+                </div>
               </div>
             </div>
             
