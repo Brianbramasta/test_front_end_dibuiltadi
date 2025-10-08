@@ -5,18 +5,63 @@ import { useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import LogoutButton from '@/components/LogoutButton';
 
 const navigation = [
   { name: 'Dashboard', href: '/dashboard' },
+  { 
+    name: 'Summary', 
+    href: '#',
+    children: [
+      { name: 'Daily Transactions', href: '/dashboard/summary/daily' },
+      { name: 'Monthly Transactions', href: '/dashboard/summary/monthly' },
+      { name: 'Yearly Transactions', href: '/dashboard/summary/yearly' },
+      { name: 'Top Customers', href: '/dashboard/summary/top-customers' },
+    ]
+  },
+  { 
+    name: 'Customer', 
+    href: '#',
+    children: [
+      { name: 'All Customers', href: '/dashboard/customers' },
+      { name: 'Add Customer', href: '/dashboard/customers/add' },
+    ]
+  },
+  { 
+    name: 'Transaction', 
+    href: '#',
+    children: [
+      { name: 'All Transactions', href: '/dashboard/transactions' },
+    ]
+  },
   { name: 'Profile', href: '/dashboard/profile' },
-  // Add more navigation items as needed
 ];
 
 export default function DashboardLayout({ children }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [expandedMenus, setExpandedMenus] = useState({});
   const { user } = useAuth();
   const router = useRouter();
+  const pathname = usePathname();
+
+  const toggleMenu = (menuName) => {
+    setExpandedMenus(prev => ({
+      ...prev,
+      [menuName]: !prev[menuName]
+    }));
+  };
+
+  const isCurrentPage = (href) => {
+    return pathname === href;
+  };
+
+  const isMenuActive = (menu) => {
+    if (menu.children) {
+      return menu.children.some(child => pathname.startsWith(child.href));
+    }
+    return pathname === menu.href;
+  };
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -45,14 +90,62 @@ export default function DashboardLayout({ children }) {
               </div>
               <nav className="mt-5 px-2 space-y-1">
                 {navigation.map((item) => (
-                  <Link
-                    key={item.name}
-                    href={item.href}
-                    className="text-gray-600 hover:bg-gray-50 hover:text-gray-900 group flex items-center px-2 py-2 text-base font-medium rounded-md"
-                    onClick={() => setSidebarOpen(false)}
-                  >
-                    {item.name}
-                  </Link>
+                  <div key={item.name}>
+                    {item.children ? (
+                      <>
+                        <button
+                          onClick={() => toggleMenu(item.name)}
+                          className={`${
+                            isMenuActive(item) 
+                              ? 'bg-blue-50 text-blue-600' 
+                              : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
+                          } group flex items-center justify-between w-full px-2 py-2 text-base font-medium rounded-md`}
+                        >
+                          <span>{item.name}</span>
+                          <svg 
+                            className={`h-5 w-5 transform transition-transform ${
+                              expandedMenus[item.name] ? 'rotate-180' : ''
+                            }`} 
+                            viewBox="0 0 20 20" 
+                            fill="currentColor"
+                          >
+                            <path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" />
+                          </svg>
+                        </button>
+                        {expandedMenus[item.name] && (
+                          <div className="ml-4 mt-1 space-y-1">
+                            {item.children.map((child) => (
+                              <Link
+                                key={child.name}
+                                href={child.href}
+                                className={`${
+                                  isCurrentPage(child.href)
+                                    ? 'bg-blue-50 text-blue-600'
+                                    : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
+                                } group flex items-center px-2 py-2 text-base font-medium rounded-md`}
+                                onClick={() => setSidebarOpen(false)}
+                              >
+                                {child.name}
+                              </Link>
+                            ))}
+                          </div>
+                        )}
+                      </>
+                    ) : (
+                      <Link
+                        key={item.name}
+                        href={item.href}
+                        className={`${
+                          isCurrentPage(item.href)
+                            ? 'bg-blue-50 text-blue-600'
+                            : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
+                        } group flex items-center px-2 py-2 text-base font-medium rounded-md`}
+                        onClick={() => setSidebarOpen(false)}
+                      >
+                        {item.name}
+                      </Link>
+                    )}
+                  </div>
                 ))}
               </nav>
             </div>
@@ -72,13 +165,60 @@ export default function DashboardLayout({ children }) {
             </div>
             <nav className="mt-5 flex-1 px-2 bg-white space-y-1">
               {navigation.map((item) => (
-                <Link
-                  key={item.name}
-                  href={item.href}
-                  className="text-gray-600 hover:bg-gray-50 hover:text-gray-900 group flex items-center px-2 py-2 text-sm font-medium rounded-md"
-                >
-                  {item.name}
-                </Link>
+                <div key={item.name}>
+                  {item.children ? (
+                    <>
+                      <button
+                        onClick={() => toggleMenu(item.name)}
+                        className={`${
+                          isMenuActive(item) 
+                            ? 'bg-blue-50 text-blue-600' 
+                            : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
+                        } group flex items-center justify-between w-full px-2 py-2 text-sm font-medium rounded-md`}
+                      >
+                        <span>{item.name}</span>
+                        <svg 
+                          className={`h-5 w-5 transform transition-transform ${
+                            expandedMenus[item.name] ? 'rotate-180' : ''
+                          }`} 
+                          viewBox="0 0 20 20" 
+                          fill="currentColor"
+                        >
+                          <path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" />
+                        </svg>
+                      </button>
+                      {expandedMenus[item.name] && (
+                        <div className="ml-4 mt-1 space-y-1">
+                          {item.children.map((child) => (
+                            <Link
+                              key={child.name}
+                              href={child.href}
+                              className={`${
+                                isCurrentPage(child.href)
+                                  ? 'bg-blue-50 text-blue-600'
+                                  : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
+                              } group flex items-center px-2 py-2 text-sm font-medium rounded-md`}
+                            >
+                              {child.name}
+                            </Link>
+                          ))}
+                        </div>
+                      )}
+                    </>
+                  ) : (
+                    <Link
+                      key={item.name}
+                      href={item.href}
+                      className={`${
+                        isCurrentPage(item.href)
+                          ? 'bg-blue-50 text-blue-600'
+                          : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
+                      } group flex items-center px-2 py-2 text-sm font-medium rounded-md`}
+                    >
+                      {item.name}
+                    </Link>
+                  )}
+                </div>
               ))}
             </nav>
           </div>

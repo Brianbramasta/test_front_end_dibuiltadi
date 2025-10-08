@@ -1,0 +1,258 @@
+// src/app/dashboard/customers/[code]/edit/page.js
+'use client';
+
+import { useState, useEffect } from 'react';
+import { useAuth } from '@/contexts/AuthContext';
+import { useRouter } from 'next/navigation';
+import { customerService } from '@/services/customerService';
+import Card from '@/components/Card';
+import Form from '@/components/Form';
+import Input from '@/components/Input';
+import Button from '@/components/Button';
+
+export default function EditCustomerPage({ params }) {
+  const { accessToken } = useAuth();
+  const router = useRouter();
+  const { code } = params;
+  const [customer, setCustomer] = useState(null);
+  const [formData, setFormData] = useState({
+    name: '',
+    identityNo: '',
+    npwp: '',
+    email: '',
+    phone: '',
+    mobile_phone: '',
+    address: ''
+  });
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [formErrors, setFormErrors] = useState({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    fetchCustomer();
+  }, [accessToken, code]);
+
+  const fetchCustomer = async () => {
+    if (!accessToken || !code) return;
+    
+    try {
+      const response = await customerService.getCustomerDetail(accessToken, code);
+      const customerData = response.data || response;
+      setCustomer(customerData);
+      
+      // Populate form with customer data
+      setFormData({
+        name: customerData.name || '',
+        identityNo: customerData.identityNo || '',
+        npwp: customerData.npwp || '',
+        email: customerData.email || '',
+        phone: customerData.phone || '',
+        mobile_phone: customerData.mobile_phone || '',
+        address: customerData.address || ''
+      });
+    } catch (err) {
+      setError(err.message || 'Failed to fetch customer');
+      console.error('Error fetching customer:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({
+      ...prev,
+      [name]: value
+    }));
+    
+    // Clear error when user starts typing
+    if (formErrors[name]) {
+      setFormErrors(prev => ({
+        ...prev,
+        [name]: ''
+      }));
+    }
+  };
+
+  const validateForm = () => {
+    const newErrors = {};
+    
+    if (!formData.name.trim()) {
+      newErrors.name = 'Name is required';
+    }
+    
+    if (!formData.address.trim()) {
+      newErrors.address = 'Address is required';
+    }
+    
+    setFormErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    
+    if (!validateForm()) return;
+    
+    setIsSubmitting(true);
+    
+    try {
+      await customerService.updateCustomer(accessToken, code, formData);
+      // Redirect to customer detail page after successful update
+      router.push(`/dashboard/customers/${code}`);
+    } catch (error) {
+      console.error('Failed to update customer:', error);
+      setFormErrors({ general: error.message || 'Failed to update customer' });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleCancel = () => {
+    router.push(`/dashboard/customers/${code}`);
+  };
+
+  if (loading) {
+    return (
+      <div className="flex justify-center items-center h-64">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-gray-900"></div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="py-6">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8">
+          <div className="bg-red-50 text-red-500 p-3 rounded mb-4">
+            {error}
+          </div>
+          <Button onClick={handleCancel} variant="secondary">
+            Back to Customer
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="py-6">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8">
+        <h1 className="text-2xl font-semibold text-gray-900 mb-6">Edit Customer</h1>
+        
+        <Card>
+          <Form onSubmit={handleSubmit}>
+            {formErrors.general && (
+              <div className="bg-red-50 text-red-500 p-3 rounded mb-4">
+                {formErrors.general}
+              </div>
+            )}
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <Input
+                  label="Name"
+                  id="name"
+                  name="name"
+                  type="text"
+                  placeholder="Enter customer name"
+                  value={formData.name}
+                  onChange={handleChange}
+                  error={formErrors.name}
+                  required
+                />
+                
+                <Input
+                  label="Identity No"
+                  id="identityNo"
+                  name="identityNo"
+                  type="text"
+                  placeholder="Enter identity number"
+                  value={formData.identityNo}
+                  onChange={handleChange}
+                  error={formErrors.identityNo}
+                />
+                
+                <Input
+                  label="NPWP"
+                  id="npwp"
+                  name="npwp"
+                  type="text"
+                  placeholder="Enter NPWP"
+                  value={formData.npwp}
+                  onChange={handleChange}
+                  error={formErrors.npwp}
+                />
+                
+                <Input
+                  label="Email"
+                  id="email"
+                  name="email"
+                  type="email"
+                  placeholder="Enter email address"
+                  value={formData.email}
+                  onChange={handleChange}
+                  error={formErrors.email}
+                />
+              </div>
+              
+              <div>
+                <Input
+                  label="Phone"
+                  id="phone"
+                  name="phone"
+                  type="tel"
+                  placeholder="Enter phone number"
+                  value={formData.phone}
+                  onChange={handleChange}
+                  error={formErrors.phone}
+                />
+                
+                <Input
+                  label="Mobile Phone"
+                  id="mobile_phone"
+                  name="mobile_phone"
+                  type="tel"
+                  placeholder="Enter mobile phone number"
+                  value={formData.mobile_phone}
+                  onChange={handleChange}
+                  error={formErrors.mobile_phone}
+                />
+                
+                <Input
+                  label="Address"
+                  id="address"
+                  name="address"
+                  type="text"
+                  placeholder="Enter address"
+                  value={formData.address}
+                  onChange={handleChange}
+                  error={formErrors.address}
+                  required
+                />
+              </div>
+            </div>
+            
+            <div className="flex items-center justify-end space-x-4">
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={handleCancel}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                variant="primary"
+                disabled={isSubmitting}
+              >
+                {isSubmitting ? 'Updating...' : 'Update Customer'}
+              </Button>
+            </div>
+          </Form>
+        </Card>
+      </div>
+    </div>
+  );
+}
