@@ -94,25 +94,44 @@ export default function TransactionDetailPage({ params }) {
               
               <div className="space-y-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-500">Invoice No</label>
-                  <p className="mt-1 text-sm text-gray-900">{transaction.no || 'N/A'}</p>
+                  <label className="block text-sm font-medium text-gray-500">Reference No</label>
+                  <p className="mt-1 text-sm text-gray-900">{transaction.referenceNo || 'N/A'}</p>
                 </div>
                 
                 <div>
-                  <label className="block text-sm font-medium text-gray-500">Date</label>
-                  <p className="mt-1 text-sm text-gray-900">{transaction.date || 'N/A'}</p>
+                  <label className="block text-sm font-medium text-gray-500">Date Order</label>
+                  <p className="mt-1 text-sm text-gray-900">{transaction.dateOrder || 'N/A'}</p>
                 </div>
                 
                 <div>
-                  <label className="block text-sm font-medium text-gray-500">Amount</label>
+                  <label className="block text-sm font-medium text-gray-500">Date Due</label>
+                  <p className="mt-1 text-sm text-gray-900">{transaction.dateDue || 'N/A'}</p>
+                </div>
+                
+                <div>
+                  <label className="block text-sm font-medium text-gray-500">Paid At</label>
+                  <p className="mt-1 text-sm text-gray-900">{transaction.paidAt || 'N/A'}</p>
+                </div>
+                
+                <div>
+                  <label className="block text-sm font-medium text-gray-500">Amount Due</label>
                   <p className="mt-1 text-sm text-gray-900">
-                    {transaction.amount ? `Rp ${parseFloat(transaction.amount).toLocaleString()}` : 'Rp 0'}
+                    {transaction.amountDue ? `Rp ${parseFloat(transaction.amountDue).toLocaleString()}` : 'Rp 0'}
                   </p>
                 </div>
                 
                 <div>
-                  <label className="block text-sm font-medium text-gray-500">Status</label>
-                  <p className="mt-1 text-sm text-gray-900">{transaction.status || 'N/A'}</p>
+                  <label className="block text-sm font-medium text-gray-500">Amount Untaxed</label>
+                  <p className="mt-1 text-sm text-gray-900">
+                    {transaction.amountUntaxed ? `Rp ${parseFloat(transaction.amountUntaxed).toLocaleString()}` : 'Rp 0'}
+                  </p>
+                </div>
+                
+                <div>
+                  <label className="block text-sm font-medium text-gray-500">Amount Total</label>
+                  <p className="mt-1 text-sm text-gray-900">
+                    {transaction.amountTotal ? `Rp ${parseFloat(transaction.amountTotal).toLocaleString()}` : 'Rp 0'}
+                  </p>
                 </div>
               </div>
             </div>
@@ -123,22 +142,26 @@ export default function TransactionDetailPage({ params }) {
               <div className="space-y-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-500">Customer Name</label>
-                  <p className="mt-1 text-sm text-gray-900">{transaction.customerName || 'N/A'}</p>
+                  <p className="mt-1 text-sm text-gray-900">
+                    {transaction.customer?.name || 'N/A'}
+                  </p>
                 </div>
                 
                 <div>
                   <label className="block text-sm font-medium text-gray-500">Customer Code</label>
-                  <p className="mt-1 text-sm text-gray-900">{transaction.customerCode || 'N/A'}</p>
+                  <p className="mt-1 text-sm text-gray-900">
+                    {transaction.customer?.code || 'N/A'}
+                  </p>
                 </div>
                 
                 <div>
-                  <label className="block text-sm font-medium text-gray-500">Sales Name</label>
-                  <p className="mt-1 text-sm text-gray-900">{transaction.salesName || 'N/A'}</p>
+                  <label className="block text-sm font-medium text-gray-500">Sales</label>
+                  <p className="mt-1 text-sm text-gray-900">{transaction.sales || 'N/A'}</p>
                 </div>
                 
                 <div>
-                  <label className="block text-sm font-medium text-gray-500">Sales Code</label>
-                  <p className="mt-1 text-sm text-gray-900">{transaction.salesCode || 'N/A'}</p>
+                  <label className="block text-sm font-medium text-gray-500">Created At</label>
+                  <p className="mt-1 text-sm text-gray-900">{transaction.createdAt || 'N/A'}</p>
                 </div>
               </div>
             </div>

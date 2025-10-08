@@ -9,6 +9,7 @@ import Card from '@/components/Card';
 import Button from '@/components/Button';
 import Table from '@/components/Table';
 import Pagination from '@/components/Pagination';
+import { format } from 'date-fns';
 
 export default function TransactionsPage() {
   const { accessToken } = useAuth();
@@ -22,10 +23,17 @@ export default function TransactionsPage() {
     total: 0,
     totalPages: 1
   });
+  const [filters, setFilters] = useState({
+    search: '',
+    customerCode: '',
+    salesCode: '',
+    startDate: format(new Date(), 'yyyy-MM-dd'),
+    endDate: format(new Date(), 'yyyy-MM-dd')
+  });
 
   useEffect(() => {
     fetchTransactions();
-  }, [accessToken, pagination.page]);
+  }, [accessToken, pagination.page, filters]);
 
   const fetchTransactions = async () => {
     if (!accessToken) return;
@@ -38,18 +46,19 @@ export default function TransactionsPage() {
         page: pagination.page,
         perPage: pagination.perPage,
         sortBy: 'created_at',
-        sortDirection: 'desc'
+        sortDirection: 'desc',
+        ...filters
       };
       
       const response = await transactionService.getAllTransactions(accessToken, params);
       
       // Handle the correct response structure
-      setTransactions(response.data || []);
+      setTransactions(response.items || []);
       setPagination({
-        page: response.page || 1,
+        page: response.currentPage || 1,
         perPage: response.perPage || 10,
         total: response.total || 0,
-        totalPages: response.totalPages || 1
+        totalPages: response.lastPage || 1
       });
     } catch (err) {
       setError(err.message || 'Failed to fetch transactions');
@@ -66,31 +75,48 @@ export default function TransactionsPage() {
     }));
   };
 
+  const handleFilterChange = (e) => {
+    const { name, value } = e.target;
+    setFilters(prev => ({
+      ...prev,
+      [name]: value
+    }));
+  };
+
   const handleViewTransaction = (transaction) => {
-    router.push(`/dashboard/transactions/${transaction.no}`);
+    router.push(`/dashboard/transactions/${transaction.referenceNo}`);
+  };
+
+  const handleRefresh = () => {
+    fetchTransactions();
   };
 
   const columns = [
     {
-      header: 'Invoice No',
-      accessor: 'no'
+      header: 'Reference No',
+      accessor: 'referenceNo'
     },
     {
       header: 'Customer',
-      accessor: 'customerName'
+      accessor: 'customer',
+      render: (customer) => customer ? customer.name : 'N/A'
     },
     {
-      header: 'Date',
-      accessor: 'date'
+      header: 'Sales',
+      accessor: 'sales'
     },
     {
-      header: 'Amount',
-      accessor: 'amount',
+      header: 'Amount Total',
+      accessor: 'amountTotal',
       render: (value) => value ? `Rp ${parseFloat(value).toLocaleString()}` : 'Rp 0'
     },
     {
-      header: 'Status',
-      accessor: 'status'
+      header: 'Date Order',
+      accessor: 'dateOrder'
+    },
+    {
+      header: 'Created At',
+      accessor: 'createdAt'
     }
   ];
 
@@ -106,6 +132,71 @@ export default function TransactionsPage() {
     <div className="py-6">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8">
         <h1 className="text-2xl font-semibold text-gray-900 mb-6">All Transactions</h1>
+        
+        <Card className="mb-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Search</label>
+              <input
+                type="text"
+                name="search"
+                value={filters.search}
+                onChange={handleFilterChange}
+                placeholder="Search by invoice number"
+                className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Customer Code</label>
+              <input
+                type="text"
+                name="customerCode"
+                value={filters.customerCode}
+                onChange={handleFilterChange}
+                placeholder="Customer code"
+                className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Sales Code</label>
+              <input
+                type="text"
+                name="salesCode"
+                value={filters.salesCode}
+                onChange={handleFilterChange}
+                placeholder="Sales code"
+                className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+              />
+            </div>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Start Date</label>
+              <input
+                type="date"
+                name="startDate"
+                value={filters.startDate}
+                onChange={handleFilterChange}
+                className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">End Date</label>
+              <input
+                type="date"
+                name="endDate"
+                value={filters.endDate}
+                onChange={handleFilterChange}
+                className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+              />
+            </div>
+            <div className="flex items-end">
+              <Button onClick={handleRefresh} variant="primary" className="w-full">
+                Refresh
+              </Button>
+            </div>
+          </div>
+        </Card>
         
         {error && (
           <div className="bg-red-50 text-red-500 p-3 rounded mb-4">

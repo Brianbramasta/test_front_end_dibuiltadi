@@ -22,6 +22,11 @@ export default function CustomersPage() {
     total: 0,
     totalPages: 1
   });
+  const [filters, setFilters] = useState({
+    search: '',
+    provinceCode: '',
+    cityCode: ''
+  });
 
   useEffect(() => {
     fetchCustomers();
@@ -38,18 +43,19 @@ export default function CustomersPage() {
         page: pagination.page,
         perPage: pagination.perPage,
         sortBy: 'created_at',
-        sortDirection: 'desc'
+        sortDirection: 'desc',
+        ...filters
       };
       
       const response = await customerService.getAllCustomers(accessToken, params);
       
       // Handle the correct response structure
-      setCustomers(response.data || []);
+      setCustomers(response.items || []);
       setPagination({
-        page: response.page || 1,
+        page: response.currentPage || 1,
         perPage: response.perPage || 10,
         total: response.total || 0,
-        totalPages: response.totalPages || 1
+        totalPages: response.lastPage || 1
       });
     } catch (err) {
       setError(err.message || 'Failed to fetch customers');
@@ -66,12 +72,24 @@ export default function CustomersPage() {
     }));
   };
 
+  const handleFilterChange = (e) => {
+    const { name, value } = e.target;
+    setFilters(prev => ({
+      ...prev,
+      [name]: value
+    }));
+  };
+
   const handleViewCustomer = (customer) => {
     router.push(`/dashboard/customers/${customer.code}`);
   };
 
   const handleAddCustomer = () => {
     router.push('/dashboard/customers/add');
+  };
+
+  const handleFilter = () => {
+    fetchCustomers();
   };
 
   const columns = [
@@ -84,16 +102,20 @@ export default function CustomersPage() {
       accessor: 'name'
     },
     {
-      header: 'Phone',
-      accessor: 'phone'
+      header: 'Province',
+      accessor: 'province'
     },
     {
-      header: 'Email',
-      accessor: 'email'
+      header: 'City',
+      accessor: 'city'
     },
     {
       header: 'Address',
       accessor: 'address'
+    },
+    {
+      header: 'Created At',
+      accessor: 'createdAt'
     }
   ];
 
@@ -114,6 +136,49 @@ export default function CustomersPage() {
             Add Customer
           </Button>
         </div>
+        
+        <Card className="mb-6">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Search</label>
+              <input
+                type="text"
+                name="search"
+                value={filters.search}
+                onChange={handleFilterChange}
+                placeholder="Search by name"
+                className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Province Code</label>
+              <input
+                type="text"
+                name="provinceCode"
+                value={filters.provinceCode}
+                onChange={handleFilterChange}
+                placeholder="Province code"
+                className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">City Code</label>
+              <input
+                type="text"
+                name="cityCode"
+                value={filters.cityCode}
+                onChange={handleFilterChange}
+                placeholder="City code"
+                className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+              />
+            </div>
+            <div className="flex items-end">
+              <Button onClick={handleFilter} variant="primary" className="w-full">
+                Filter
+              </Button>
+            </div>
+          </div>
+        </Card>
         
         {error && (
           <div className="bg-red-50 text-red-500 p-3 rounded mb-4">
