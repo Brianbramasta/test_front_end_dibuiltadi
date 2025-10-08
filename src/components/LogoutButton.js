@@ -3,7 +3,7 @@ import React from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import Button from '@/components/Button';
 
-const LogoutButton = ({ variant = 'outline', size = 'md', className = '' }) => {
+const LogoutButton = ({ variant = 'outline', size = 'md', className = '', ...props }) => {
   const { logout } = useAuth();
 
   const handleLogout = async () => {
@@ -16,12 +16,26 @@ const LogoutButton = ({ variant = 'outline', size = 'md', className = '' }) => {
     }
   };
 
+  // Handle dropdown variant specifically
+  if (variant === 'dropdown') {
+    return (
+      <button
+        onClick={handleLogout}
+        className={className}
+        {...props}
+      >
+        Logout
+      </button>
+    );
+  }
+
   return (
     <Button
       onClick={handleLogout}
       variant={variant}
       size={size}
       className={className}
+      {...props}
     >
       Logout
     </Button>

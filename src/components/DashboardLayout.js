@@ -40,6 +40,7 @@ const navigation = [
 export default function DashboardLayout({ children }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [expandedMenus, setExpandedMenus] = useState({});
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false); // New state for profile menu
   const { user } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
@@ -228,29 +229,90 @@ export default function DashboardLayout({ children }) {
       </div>
 
       <div className="md:pl-64 flex flex-col flex-1">
-        <div className="sticky top-0 z-10 md:hidden pl-1 pt-1 sm:pl-3 sm:pt-3 bg-gray-50">
-          <button
-            className="-ml-0.5 -mt-0.5 h-12 w-12 inline-flex items-center justify-center rounded-md text-gray-500 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-indigo-500"
-            onClick={() => setSidebarOpen(true)}
-          >
-            <span className="sr-only">Open sidebar</span>
-            <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16M4 18h16" />
-            </svg>
-          </button>
-        </div>
+        {/* Header with blue background */}
+        <header className="sticky top-0 z-10 bg-blue-600 shadow">
+          <div className="md:hidden pl-1 pt-1 sm:pl-3 sm:pt-3">
+            <button
+              className="-ml-0.5 -mt-0.5 h-12 w-12 inline-flex items-center justify-center rounded-md text-white hover:text-gray-200 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-white"
+              onClick={() => setSidebarOpen(true)}
+            >
+              <span className="sr-only">Open sidebar</span>
+              <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+            </button>
+          </div>
+          
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8">
+            <div className="flex items-center justify-between h-16">
+              <div className="flex-1 flex items-center">
+                <h1 className="text-xl font-bold text-white">Dashboard</h1>
+              </div>
+              
+              {user && (
+                <div className="ml-4 flex items-center md:ml-6">
+                  {/* Profile dropdown */}
+                  <div className="relative ml-3">
+                    <div>
+                      <button
+                        className="max-w-xs flex items-center text-sm rounded-full text-white focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-blue-600 focus:ring-white"
+                        onClick={() => setProfileMenuOpen(!profileMenuOpen)}
+                        id="user-menu"
+                        aria-haspopup="true"
+                      >
+                        <span className="sr-only">Open user menu</span>
+                        <span className="h-8 w-8 rounded-full bg-blue-500 flex items-center justify-center text-white font-medium">
+                          {user.name.charAt(0).toUpperCase()}
+                        </span>
+                        <span className="ml-2 hidden md:block text-white text-sm font-medium">{user.name}</span>
+                        <svg className="ml-1 hidden md:block h-5 w-5 text-white" viewBox="0 0 20 20" fill="currentColor">
+                          <path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" />
+                        </svg>
+                      </button>
+                    </div>
+                    
+                    {/* Profile dropdown menu */}
+                    {profileMenuOpen && (
+                      <div 
+                        className="origin-top-right absolute right-0 mt-2 w-48 rounded-md shadow-lg py-1 bg-white ring-1 ring-black ring-opacity-5 focus:outline-none"
+                        role="menu"
+                        aria-orientation="vertical"
+                        aria-labelledby="user-menu"
+                      >
+                        <Link
+                          href="/dashboard/profile"
+                          className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                          role="menuitem"
+                          onClick={() => setProfileMenuOpen(false)}
+                        >
+                          Your Profile
+                        </Link>
+                        <Link
+                          href="/dashboard/profile/update-password"
+                          className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                          role="menuitem"
+                          onClick={() => setProfileMenuOpen(false)}
+                        >
+                          Update Password
+                        </Link>
+                        <div className="border-t border-gray-200"></div>
+                        <div className="py-1">
+                          <LogoutButton variant="dropdown" className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" />
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </header>
 
         <main className="flex-1">
           <div className="py-6">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8">
-              <div className="flex items-center justify-between">
-                <h1 className="text-2xl font-semibold text-gray-900">Dashboard</h1>
-                {user && (
-                  <div className="flex items-center">
-                    <span className="text-sm text-gray-700 mr-4">Hello, {user.name}</span>
-                  </div>
-                )}
-              </div>
+              {/* Removed the original user display here since it's now in the header */}
+              <h1 className="text-2xl font-semibold text-gray-900">Dashboard</h1>
             </div>
             <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8">
               {children}
