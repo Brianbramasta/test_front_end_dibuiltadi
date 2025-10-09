@@ -4,7 +4,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { authService } from '@/services/authService';
-import AuthLayout from '@/components/AuthLayout';
+import AuthLayout from '@/components/layout/AuthLayout';
 import Form from '@/components/Form';
 import Input from '@/components/Input';
 import Button from '@/components/Button';
