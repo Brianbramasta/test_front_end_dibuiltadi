@@ -11,7 +11,7 @@ export default function AuthLayout({ children }) {
 
   useEffect(() => {
     if (!loading && isAuthenticated) {
-      router.push('/dashboard');
+      router.push('/dashboard/summary/daily');
     }
   }, [loading, isAuthenticated, router]);
 

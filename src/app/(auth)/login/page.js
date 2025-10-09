@@ -3,7 +3,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { authService } from '@/services/authService';
+import { useAuth } from '@/contexts/AuthContext';
 import AuthLayout from '@/components/AuthLayout';
 import Form from '@/components/Form';
 import Input from '@/components/Input';
@@ -11,6 +11,7 @@ import Button from '@/components/Button';
 
 export default function LoginPage() {
   const router = useRouter();
+  const { login } = useAuth();
   const [formData, setFormData] = useState({
     phone: '',
     password: '',
@@ -60,19 +61,15 @@ export default function LoginPage() {
     
     try {
       const { phone, password } = formData;
-      const credentials = { phone, password };
+      const result = await login({ phone, password });
       
-      const response = await authService.login(credentials);
-      
-      // Store the access token in localStorage
-      if (response.accessToken) {
-        localStorage.setItem('accessToken', response.accessToken);
-        // Redirect to dashboard after successful login
-        router.push('/dashboard');
+      if (result.success) {
+        router.push('/dashboard/summary/daily');
+      } else {
+        setErrors({ general: result.error || 'Invalid credentials' });
       }
     } catch (error) {
       console.error('Login failed:', error);
-      // Handle error (show message to user)
       setErrors({ general: 'Invalid phone or password' });
     } finally {
       setIsSubmitting(false);

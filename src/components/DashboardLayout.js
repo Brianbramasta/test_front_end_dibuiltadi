@@ -34,7 +34,7 @@ const navigation = [
       { name: 'All Transactions', href: '/dashboard/transactions' },
     ]
   },
-  { name: 'Profile', href: '/dashboard/profile' },
+  // { name: 'Profile', href: '/dashboard/profile' },
 ];
 
 export default function DashboardLayout({ children }) {
@@ -72,7 +72,7 @@ export default function DashboardLayout({ children }) {
             className="fixed inset-0 bg-gray-600 bg-opacity-75"
             onClick={() => setSidebarOpen(false)}
           ></div>
-          <div className="relative flex-1 flex flex-col max-w-xs w-full bg-white">
+          <div className="relative flex-1 flex flex-col max-w-xs w-full bg-white h-full">
             <div className="absolute top-0 right-0 -mr-12 pt-2">
               <button
                 className="ml-1 flex items-center justify-center h-10 w-10 rounded-full focus:outline-none focus:ring-2 focus:ring-inset focus:ring-white"

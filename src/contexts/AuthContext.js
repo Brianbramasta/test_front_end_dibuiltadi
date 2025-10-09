@@ -54,6 +54,8 @@ export const AuthProvider = ({ children }) => {
         setAccessToken(token);
         await fetchUserProfile(token);
         return { success: true };
+      } else {
+        return { success: false, error: 'No access token received' };
       }
     } catch (error) {
       console.error('Login failed:', error);

@@ -10,8 +10,12 @@ export default function ProtectedRoute({ children }) {
   const router = useRouter();
 
   useEffect(() => {
-    if (!loading && !isAuthenticated) {
-      router.push('/login');
+    // Add check for token existence
+    const token = localStorage.getItem('accessToken');
+    if (!loading && !isAuthenticated && !token) {
+      setTimeout(() => {
+        router.push('/login');
+      }, 100);
     }
   }, [loading, isAuthenticated, router]);
 
@@ -23,7 +27,9 @@ export default function ProtectedRoute({ children }) {
     );
   }
 
-  if (!isAuthenticated) {
+  // Allow render if token exists even if not yet authenticated
+  const token = localStorage.getItem('accessToken');
+  if (!isAuthenticated && !token) {
     return null;
   }
 

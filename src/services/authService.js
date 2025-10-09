@@ -4,7 +4,9 @@ import { apiClient } from './api';
 export const authService = {
   // Register a new user
   async register(userData) {
-    return apiClient.post('/api/v1/auth/register', userData);
+    return apiClient.post('/api/v1/auth/register', userData,{
+        "Content-Type": "application/json",
+      });
   },
 
   // Login user
