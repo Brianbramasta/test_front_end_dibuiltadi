@@ -36,6 +36,7 @@ export const customerService = {
   async updateCustomer(accessToken, code, customerData) {
     return apiClient.put(`/api/v1/customers/${code}`, customerData, {
       'Authorization': `Bearer ${accessToken}`,
+      "Content-Type": "application/json",
     });
   },
 };

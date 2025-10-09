@@ -1,6 +1,7 @@
 // src/app/dashboard/customers/[code]/page.js
 'use client';
 
+import React from 'react';
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useRouter } from 'next/navigation';
@@ -11,13 +12,16 @@ import Button from '@/components/Button';
 export default function CustomerDetailPage({ params }) {
   const { accessToken } = useAuth();
   const router = useRouter();
-  const { code } = params;
+  const param = React.use(params);
+  const code = param.code;
   const [customer, setCustomer] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    fetchCustomer();
+    if (code) {
+      fetchCustomer();
+    }
   }, [accessToken, code]);
 
   const fetchCustomer = async () => {
@@ -28,8 +32,12 @@ export default function CustomerDetailPage({ params }) {
     
     try {
       const response = await customerService.getCustomerDetail(accessToken, code);
-      // Handle the correct response structure
-      setCustomer(response.data || response);
+      // Check for success response code
+      if (response.responseCode === "20000") {
+        setCustomer(response);
+      } else {
+        setError(response.responseMessage || 'Failed to fetch customer');
+      }
     } catch (err) {
       setError(err.message || 'Failed to fetch customer');
       console.error('Error fetching customer:', err);
@@ -100,6 +108,7 @@ export default function CustomerDetailPage({ params }) {
               <h2 className="text-lg font-medium text-gray-900 mb-4">Personal Information</h2>
               
               <div className="space-y-4">
+                {/* Basic Info */}
                 <div>
                   <label className="block text-sm font-medium text-gray-500">Code</label>
                   <p className="mt-1 text-sm text-gray-900">{customer.code || 'N/A'}</p>
@@ -127,12 +136,16 @@ export default function CustomerDetailPage({ params }) {
                 
                 <div>
                   <label className="block text-sm font-medium text-gray-500">Province</label>
-                  <p className="mt-1 text-sm text-gray-900">{customer.province || 'N/A'}</p>
+                  <p className="mt-1 text-sm text-gray-900">
+                    {customer.province?.name ? `${customer.province.name} (${customer.province.code})` : 'N/A'}
+                  </p>
                 </div>
                 
                 <div>
                   <label className="block text-sm font-medium text-gray-500">City</label>
-                  <p className="mt-1 text-sm text-gray-900">{customer.city || 'N/A'}</p>
+                  <p className="mt-1 text-sm text-gray-900">
+                    {customer.city?.name ? `${customer.city.name} (${customer.city.code})` : 'N/A'}
+                  </p>
                 </div>
               </div>
             </div>
@@ -144,6 +157,31 @@ export default function CustomerDetailPage({ params }) {
                 <div>
                   <label className="block text-sm font-medium text-gray-500">Address</label>
                   <p className="mt-1 text-sm text-gray-900">{customer.address || 'N/A'}</p>
+                </div>
+                
+                <div>
+                  <label className="block text-sm font-medium text-gray-500">Phone</label>
+                  <p className="mt-1 text-sm text-gray-900">{customer.phone || 'N/A'}</p>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-500">Mobile Phone</label>
+                  <p className="mt-1 text-sm text-gray-900">{customer.mobilePhone || 'N/A'}</p>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-500">Email</label>
+                  <p className="mt-1 text-sm text-gray-900">{customer.email || 'N/A'}</p>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-500">Identity No</label>
+                  <p className="mt-1 text-sm text-gray-900">{customer.identityNo || 'N/A'}</p>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-500">NPWP</label>
+                  <p className="mt-1 text-sm text-gray-900">{customer.npwp || 'N/A'}</p>
                 </div>
                 
                 <div>
