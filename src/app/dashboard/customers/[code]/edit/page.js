@@ -1,7 +1,7 @@
 // src/app/dashboard/customers/[code]/edit/page.js
 'use client';
 
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useRouter } from 'next/navigation';
 import { customerService } from '@/services/customerService';
@@ -11,12 +11,17 @@ import Card from '@/components/Card';
 import Form from '@/components/Form';
 import Input from '@/components/Input';
 import Button from '@/components/Button';
+import { useAlert } from '@/contexts/AlertContext';
+
 
 export default function EditCustomerPage({ params }) {
   const { accessToken } = useAuth();
   const router = useRouter();
-  const { code } = params;
+  const param = React.use(params);
+  const code = param.code;
   const [customer, setCustomer] = useState(null);
+  const { showAlert, showLoading, hideLoading } = useAlert();
+
   const [formData, setFormData] = useState({
     name: '',
     identityNo: '',
@@ -87,6 +92,7 @@ export default function EditCustomerPage({ params }) {
       });
     } catch (err) {
       setError(err.message || 'Failed to fetch customer');
+      showAlert(err.message, 'error');
       console.error('Error fetching customer:', err);
     } finally {
       setLoading(false);
@@ -133,6 +139,7 @@ export default function EditCustomerPage({ params }) {
     
     try {
       await customerService.updateCustomer(accessToken, code, formData);
+      showAlert('Customer updated successfully', 'success');
       // Redirect to customer detail page after successful update
       router.push(`/dashboard/customers/${code}`);
     } catch (error) {

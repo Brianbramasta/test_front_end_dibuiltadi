@@ -3,6 +3,8 @@
 
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
+import { useAlert } from '@/contexts/AlertContext';
+import { validateDateRange } from '@/utils/dateValidation';
 import { useRouter } from 'next/navigation';
 import { transactionService } from '@/services/transactionService';
 import Card from '@/components/Card';
@@ -14,6 +16,7 @@ import { format } from 'date-fns';
 export default function TransactionsPage() {
   const { accessToken } = useAuth();
   const router = useRouter();
+  const { showAlert, showLoading, hideLoading } = useAlert();
   const [transactions, setTransactions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -40,6 +43,7 @@ export default function TransactionsPage() {
     
     setLoading(true);
     setError(null);
+    showLoading();
     
     try {
       const params = {
@@ -61,10 +65,13 @@ export default function TransactionsPage() {
         totalPages: response.lastPage || 1
       });
     } catch (err) {
-      setError(err.message || 'Failed to fetch transactions');
+      const errorMessage = err.message || 'Failed to fetch transactions';
+      setError(errorMessage);
+      showAlert(errorMessage, 'error');
       console.error('Error fetching transactions:', err);
     } finally {
       setLoading(false);
+      hideLoading();
     }
   };
 
@@ -77,10 +84,20 @@ export default function TransactionsPage() {
 
   const handleFilterChange = (e) => {
     const { name, value } = e.target;
-    setFilters(prev => ({
-      ...prev,
+    const newFilters = {
+      ...filters,
       [name]: value
-    }));
+    };
+
+    // Validate date range if either date is changed
+    if (name === 'startDate' || name === 'endDate') {
+      if (!validateDateRange(newFilters.startDate, newFilters.endDate)) {
+        showAlert('Start date cannot be greater than end date', 'error');
+        return;
+      }
+    }
+
+    setFilters(newFilters);
   };
 
   const handleViewTransaction = (transaction) => {

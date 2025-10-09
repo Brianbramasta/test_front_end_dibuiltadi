@@ -3,6 +3,8 @@
 
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
+import { useAlert } from '@/contexts/AlertContext';
+import { validateDateRange } from '@/utils/dateValidation';
 import { summaryService } from '@/services/summaryService';
 import Card from '@/components/Card';
 import Button from '@/components/Button';
@@ -10,6 +12,7 @@ import { format } from 'date-fns';
 
 export default function DailyTransactionsPage() {
   const { accessToken } = useAuth();
+  const { showAlert, showLoading, hideLoading } = useAlert();
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -25,6 +28,7 @@ export default function DailyTransactionsPage() {
     
     setLoading(true);
     setError(null);
+    showLoading();
     
     try {
       const params = {
@@ -36,10 +40,13 @@ export default function DailyTransactionsPage() {
       // Use response.items instead of response.data
       setData(response.items || []);
     } catch (err) {
-      setError(err.message || 'Failed to fetch data');
+      const errorMessage = err.message || 'Failed to fetch data';
+      setError(errorMessage);
+      showAlert(errorMessage, 'error');
       console.error('Error fetching daily transactions:', err);
     } finally {
       setLoading(false);
+      hideLoading();
     }
   };
 
@@ -67,7 +74,14 @@ export default function DailyTransactionsPage() {
               <input
                 type="date"
                 value={startDate}
-                onChange={(e) => setStartDate(e.target.value)}
+                onChange={(e) => {
+                  const newStartDate = e.target.value;
+                  if (!validateDateRange(newStartDate, endDate)) {
+                    showAlert('Start date cannot be greater than end date', 'error');
+                    return;
+                  }
+                  setStartDate(newStartDate);
+                }}
                 className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
               />
             </div>
@@ -76,7 +90,14 @@ export default function DailyTransactionsPage() {
               <input
                 type="date"
                 value={endDate}
-                onChange={(e) => setEndDate(e.target.value)}
+                onChange={(e) => {
+                  const newEndDate = e.target.value;
+                  if (!validateDateRange(startDate, newEndDate)) {
+                    showAlert('Start date cannot be greater than end date', 'error');
+                    return;
+                  }
+                  setEndDate(newEndDate);
+                }}
                 className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
               />
             </div>

@@ -3,6 +3,7 @@
 
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
+import { useAlert } from '@/contexts/AlertContext';
 import { useRouter } from 'next/navigation';
 import { customerService } from '@/services/customerService';
 import { provinceService } from '@/services/provinceService';
@@ -15,6 +16,7 @@ import Button from '@/components/Button';
 export default function AddCustomerPage() {
   const { accessToken } = useAuth();
   const router = useRouter();
+  const { showAlert, showLoading, hideLoading } = useAlert();
   const [formData, setFormData] = useState({
     name: '',
     identityNo: '',
@@ -105,16 +107,20 @@ export default function AddCustomerPage() {
     if (!validateForm()) return;
     
     setIsSubmitting(true);
+    showLoading();
     
     try {
       await customerService.createCustomer(accessToken, formData);
+      showAlert('Customer created successfully', 'success');
       // Redirect to customers list after successful creation
       router.push('/dashboard/customers');
     } catch (error) {
       console.error('Failed to create customer:', error);
+      showAlert(error.message || 'Failed to create customer', 'error');
       setErrors({ general: error.message || 'Failed to create customer' });
     } finally {
       setIsSubmitting(false);
+      hideLoading();
     }
   };
 
